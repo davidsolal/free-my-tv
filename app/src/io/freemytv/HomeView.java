@@ -2490,7 +2490,17 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         String symbol = Symbols.weather(wx.code, wx.isDay);
         float sw = Symbols.width(getContext(), symbol, 52 * k);
         Symbols.draw(getContext(), c, symbol, x + sw / 2, r.top + 132 * k, 52 * k, drawerInk(0.95f));
-        c.drawText(nowTemp, x + sw + 18 * k - Ui.leftBearing(bigTemp, nowTemp), r.top + 170 * k, bigTemp);
+        float tempX = x + sw + 18 * k;
+        float tempWidth = bigTemp.measureText(nowTemp);
+        float room = r.left + 374 * k - tempX;
+        if (tempWidth > room && room > 0) {
+            c.save();
+            c.scale(room / tempWidth, room / tempWidth, tempX, r.top + 170 * k);
+            c.drawText(nowTemp, tempX - Ui.leftBearing(bigTemp, nowTemp), r.top + 170 * k, bigTemp);
+            c.restore();
+        } else {
+            c.drawText(nowTemp, tempX - Ui.leftBearing(bigTemp, nowTemp), r.top + 170 * k, bigTemp);
+        }
         c.drawText(HomeData.condition(wx.code, wx.isDay), x, r.top + 220 * k, cardText);
         c.drawText(highLow, x, r.top + 258 * k, cardDim);
         float split = r.left + 392 * k;
@@ -2533,7 +2543,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             textWeather = wx;
             textRainMinute = -1;   // new weather or a new language: the rain text is built again, not a minute later
             weatherTitle = Prefs.city().isEmpty() ? Ui.tr("Weather") : Prefs.city();
-            nowTemp = HomeData.degrees(wx.temp);
+            nowTemp = HomeData.widgetDegrees(wx.temp);
             highLow = HomeData.highLow(wx, "   ");
             textDays = Prefs.forecast().equals("days") && !wx.days.isEmpty();   // no days yet (an older forecast, offline): the hours
             for (int i = 0; textDays && i < wx.days.size() && i < 5; i++) {
@@ -4641,7 +4651,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         StringBuilder s = new StringBuilder(Prefs.city().isEmpty() ? Ui.tr("Weather") : Prefs.city());
         HomeData.Weather wx = data.weather;
         if (Double.isNaN(wx.temp)) return s.append(". ").append(Ui.tr("No weather data right now.")).toString();
-        s.append(". ").append(HomeData.degrees(wx.temp)).append(", ").append(HomeData.condition(wx.code, wx.isDay)).append(". ")
+        s.append(". ").append(HomeData.widgetDegrees(wx.temp)).append(", ").append(HomeData.condition(wx.code, wx.isDay)).append(". ")
                 .append(Ui.trf("High {max}, low {min}.", "max", HomeData.degrees(wx.max), "min", HomeData.degrees(wx.min)));
         if (Prefs.forecast().equals("days") && !wx.days.isEmpty()) {   // as the card: the hours until there are days
             StringBuilder list = new StringBuilder();
@@ -5473,7 +5483,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             weatherLineAt = data.weatherAt;
             weatherLinePrefs = Prefs.version;
             weatherLineLanguage = Ui.language;
-            weatherLine = HomeData.degrees(wx.temp) + "  " + HomeData.condition(wx.code, wx.isDay) + "   "
+            weatherLine = HomeData.widgetDegrees(wx.temp) + "  " + HomeData.condition(wx.code, wx.isDay) + "   "
                     + HomeData.highLow(wx, "  ");
         }
         float size = 40 * k, base = L_WEATHER_BASE * k;

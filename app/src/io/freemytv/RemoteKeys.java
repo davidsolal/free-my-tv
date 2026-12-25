@@ -197,6 +197,12 @@ final class RemoteKeys {
                 c.sendBroadcast(new Intent(c, SleepKey.class).addFlags(Intent.FLAG_RECEIVER_FOREGROUND));
                 return true;
             }
+            if (pkg.equals(Prefs.SCREEN_OFF)) {
+                // The same shape as the Sleep Timer's: the work is :home's, through the TV's own ADB.
+                AppLog.w("remote key " + e.getKeyCode() + " -> screen off");
+                c.sendBroadcast(new Intent(c, ScreenOffKey.class).addFlags(Intent.FLAG_RECEIVER_FOREGROUND));
+                return true;
+            }
             // Our own package means the home screen in use (Xiaomi's Mi button): ours, or the TV's own after the
             // watchdog handed it back. Not the settings app our launcher icon opens.
             Intent intent = pkg.equals(HomeMode.PKG) || pkg.equals(Prefs.ALL_APPS)

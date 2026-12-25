@@ -331,6 +331,11 @@ final class Photos {
      * (off, or the first one still being built). When it changes, the previous one stays until the new one is ready;
      * then `ready` runs.
      */
+    /** Background blur changed: keep the current photo visible while the same one is rebuilt at the new level. */
+    static synchronized void refreshBackdrop() {
+        built = null;
+    }
+
     static synchronized Backdrop backdrop(Context c, Runnable ready) {
         File want = wanted(c);
         if (want == null) {

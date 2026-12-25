@@ -82,6 +82,12 @@ final class Prefs {
             KEY_XIAOMI_RUTUBE = KeyEvent.KEYCODE_BUTTON_16, KEY_XIAOMI_KION = KeyEvent.KEYCODE_BUTTON_11,
             KEY_XIAOMI_WINK = KeyEvent.KEYCODE_BUTTON_10, KEY_XIAOMI_IVI = KeyEvent.KEYCODE_BUTTON_12;
     /**
+     * The blue of the four coloured buttons on the MiTV-MOOQ1's remote (read from the key filter: KEYCODE_PROG_BLUE,
+     * scan 217). Red, green and yellow are PROG_RED, PROG_GREEN and PROG_YELLOW. Nothing on the stock home screen
+     * answers them either.
+     */
+    static final int KEY_XIAOMI_BLUE = KeyEvent.KEYCODE_PROG_BLUE;
+    /**
      * Xiaomi's MiTV-AFKR0 remote (see RemoteKeys.XIAOMI_AFKR0): the button marked "Mi TV+" is BUTTON_5, the PatchWall
      * one; Netflix is BUTTON_6 (key 416 in its keylayout), Prime Video BUTTON_7 and YouTube BUTTON_16, the code the
      * MiTV-M… remotes use for Rutube, which this remote doesn't have.
@@ -127,6 +133,8 @@ final class Prefs {
     static final String QUICK_SETTINGS = HomeMode.PKG + "#quicksettings";
     /** A button's value that steps the sleep timer through SleepSteps' times (5 to 90 minutes, then off; #401). */
     static final String SLEEP_TIMER = HomeMode.PKG + "#sleep";
+    /** A button's value that turns the screen off through the TV's own ADB, as the sleep timer's alarm does. */
+    static final String SCREEN_OFF = HomeMode.PKG + "#screenoff";
     static final int[] KEYS = RemoteKeys.CHROMECAST_SABRINA ? new int[] {SabrinaRemote.KEY_YOUTUBE}
             : RemoteKeys.GOOGLE_STREAMER
             ? new int[] {KEY_GOOGLE_YOUTUBE, KEY_GOOGLE_NETFLIX, KEY_GOOGLE_CUSTOM}
@@ -148,7 +156,7 @@ final class Prefs {
             : RemoteKeys.XIAOMI_AFKR0 ? new int[] {KEY_XIAOMI_PATCHWALL, KEY_XIAOMI_NETFLIX, KEY_XIAOMI_PRIME,
                     KEY_XIAOMI_YOUTUBE}
             : RemoteKeys.XIAOMI ? new int[] {KEY_MI, KEY_YOUTUBE, KEY_XIAOMI_PATCHWALL, KEY_XIAOMI_OKKO, KEY_XIAOMI_VK,
-                    KEY_XIAOMI_RUTUBE, KEY_XIAOMI_KION, KEY_XIAOMI_WINK, KEY_XIAOMI_IVI}
+                    KEY_XIAOMI_RUTUBE, KEY_XIAOMI_KION, KEY_XIAOMI_WINK, KEY_XIAOMI_IVI, KEY_XIAOMI_BLUE}
             : new int[] {KEY_NETFLIX, KEY_YOUTUBE, KEY_PRIME, KEY_TCL_CHANNEL, KEY_TCL_SETTINGS};
 
     /** Bumped by every change: screens compare it to know when to redraw. */
@@ -245,9 +253,10 @@ final class Prefs {
 
     static void setLanguage(String v) { put("language", v); Ui.applyLanguage(); }
 
-    /** "auto", "C" or "F". */
+    /** "auto", "C", "F" or "both". */
     static String temperature() {
         String v = sp().getString("temperature", Config.TEMPERATURE).trim().toUpperCase(Locale.ROOT);
+        if (v.equals("BOTH") || v.equals("C/F") || v.equals("CF")) return "both";
         return v.startsWith("F") ? "F" : v.startsWith("C") ? "C" : "auto";
     }
 
@@ -687,6 +696,11 @@ final class Prefs {
                 case KEY_SONY_SETTINGS: return "com.android.tv.settings";
                 default: return "";
             }
+        }
+        if (RemoteKeys.XIAOMI) {
+            // Only the MiTV-MOOQ1's remote was read: on the other MiTV-M models the blue key stays with the TV
+            // until an app is picked.
+            return keyCode == KEY_XIAOMI_BLUE && android.os.Build.MODEL.equals("MiTV-MOOQ1") ? SCREEN_OFF : "";
         }
         if (RemoteKeys.XIAOMI_AFKR0) {
             switch (keyCode) {

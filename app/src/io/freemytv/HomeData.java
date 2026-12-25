@@ -638,16 +638,23 @@ final class HomeData {
         }
     }
 
-    /** Celsius or Fahrenheit (config.properties "temperature": C, F, or auto = Fahrenheit in the US). */
+    /** Forecasts stay single-unit; the dual-unit widget uses Celsius for its forecast. */
     static String degrees(double v) {
         if (Double.isNaN(v)) return "—";
         return Math.round(fahrenheit() ? v * 9 / 5 + 32 : v) + "°";
     }
 
+    /** The current temperature on the home weather widget. */
+    static String widgetDegrees(double v) {
+        if (Double.isNaN(v)) return "—";
+        if (!Prefs.temperature().equals("both")) return degrees(v);
+        return Math.round(v) + "C°/" + Math.round(v * 9 / 5 + 32) + "F°";
+    }
+
     private static boolean fahrenheit() {
         String unit = Prefs.temperature();
         if (unit.equals("F")) return true;
-        if (unit.equals("C")) return false;
+        if (unit.equals("C") || unit.equals("both")) return false;
         return "US".equals(Locale.getDefault().getCountry());
     }
 

@@ -1060,7 +1060,7 @@ public class SettingsActivity extends Activity {
 
         // MARK: - Home Settings and Remote Buttons
 
-        private static final String[] UNITS = {"auto", "C", "F"}, THEMES = {"auto", "light", "dark", "schedule"},
+        private static final String[] UNITS = {"auto", "C", "F", "both"}, THEMES = {"auto", "light", "dark", "schedule"},
                 CLOCKS = {"auto", "24", "12"};
         /** Home Settings: language, temperature, theme, its two times (only with the Schedule theme), background blur,
          *  clock, my photos, sounds, top of the screen, picks, Continue Watching's apps, watch from the screensaver,
@@ -1289,7 +1289,8 @@ public class SettingsActivity extends Activity {
             String lang = Prefs.language();
             v[0] = lang.equals("auto") ? Ui.tr("Automatic") : Ui.languageName(lang);
             String unit = Prefs.temperature();
-            v[1] = unit.equals("C") ? "°C" : unit.equals("F") ? "°F" : Ui.tr("unit|Automatic");
+            v[1] = unit.equals("both") ? "C°/F°"
+                    : unit.equals("C") ? "°C" : unit.equals("F") ? "°F" : Ui.tr("unit|Automatic");
             String theme = Prefs.theme();
             v[2] = theme.equals("light") ? Ui.tr("Light") : theme.equals("dark") ? Ui.tr("Dark")
                     : theme.equals("schedule") ? Ui.tr("Schedule") : Ui.tr("Automatic");
@@ -1666,7 +1667,7 @@ public class SettingsActivity extends Activity {
                     Ui.tr("Prime Video button"), Ui.tr("YouTube button")};
             if (RemoteKeys.XIAOMI) return new String[] {Ui.tr("Mi button"), Ui.tr("YouTube button"), Ui.tr("PatchWall button"),
                     Ui.tr("Okko button"), Ui.tr("VK button"), Ui.tr("Rutube button"), Ui.tr("KION button"),
-                    Ui.tr("Wink button"), Ui.tr("IVI button")};
+                    Ui.tr("Wink button"), Ui.tr("IVI button"), Ui.tr("Blue button")};
             if (RemoteKeys.SONY) return new String[] {Ui.tr("BRAVIA CORE button"),
                     Ui.tr("Netflix button"), Ui.tr("Disney+ button"),
                     Ui.tr("Prime Video button"), Ui.tr("YouTube button"),
@@ -1731,6 +1732,9 @@ public class SettingsActivity extends Activity {
             // Not a brand's button: any of them can step the sleep timer (SleepSteps: 5 to 90 minutes, then off).
             appPkgs.add(Prefs.SLEEP_TIMER);
             appLabels.add(Ui.tr("Sleep Timer"));
+            // Not a brand's button either: any of them can turn the screen off (audio keeps playing).
+            appPkgs.add(Prefs.SCREEN_OFF);
+            appLabels.add(Ui.tr("Screen Off"));
             for (String[] f : found) {
                 appPkgs.add(f[0]);
                 appLabels.add(f[1]);
@@ -1832,7 +1836,10 @@ public class SettingsActivity extends Activity {
                     Prefs.setDarkUntil((Prefs.darkUntil() + dir * 30 + 1440) % 1440);
                     SleepOverlay.update(getContext());
                     break;
-                case BLUR_ROW: Prefs.setBlur((Prefs.blur() + dir + 4) % 4); break;
+                case BLUR_ROW:
+                    Prefs.setBlur((Prefs.blur() + dir + 4) % 4);
+                    Photos.refreshBackdrop();   // My Photos' cached background follows the new level
+                    break;
                 case CLOCK_ROW: {
                     int at = java.util.Arrays.asList(CLOCKS).indexOf(Prefs.clockFormat());
                     Prefs.setClockFormat(CLOCKS[(at + dir + CLOCKS.length) % CLOCKS.length]);

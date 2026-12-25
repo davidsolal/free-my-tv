@@ -584,7 +584,7 @@ final class DreamView extends View implements Choreographer.FrameCallback, HomeD
             float x = right;
             HomeData.Weather wx = data.weather;
             if (!Double.isNaN(wx.temp) && Prefs.weather()) {
-                String temp = HomeData.degrees(wx.temp);
+                String temp = HomeData.widgetDegrees(wx.temp);
                 float tw = cornerDate.measureText(temp);
                 c.drawText(temp, x - tw, DATE_BASE * k, cornerDate);
                 x -= tw + 10 * k;
@@ -879,7 +879,7 @@ final class DreamView extends View implements Choreographer.FrameCallback, HomeD
         if (!Double.isNaN(wx.temp) && Prefs.weather()) {
             float base = clockBase + 76 * k;
             String symbol = Symbols.weather(wx.code, wx.isDay);
-            String now = HomeData.degrees(wx.temp);
+            String now = HomeData.widgetDegrees(wx.temp);
             if (wx != rangeWeather || Ui.generation != rangeGeneration || Prefs.version != rangePrefs) {
                 range = HomeData.highLow(wx, "  ");
                 rangeWeather = wx;

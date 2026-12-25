@@ -360,6 +360,13 @@
             android:process=":home"
             android:exported="false" />
 
+        <!-- A remote button set to Screen Off (RemoteKeys, from :keys): the sleep, like the sleep timer's alarm,
+             goes through the TV's own ADB in :home. -->
+        <receiver
+            android:name=".ScreenOffKey"
+            android:process=":home"
+            android:exported="false" />
+
         <!-- Lets the home screen and the screensaver read what apps are playing (their media sessions); it unbinds itself
              at once, so no process stays up for it. -->
         <service
